@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EQ Monitor">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>EARTHQUAKE MONITOR</title>
+
+<style>
+body {
+  margin:0;
+  background:#10141c;
+  color:#edf4ff;
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:14px;
+  background:#1b2432;
+  border-bottom:1px solid #34445a;
+}
+button {
+  background:#1769aa;
+  color:white;
+  border:0;
+  padding:12px 16px;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#status { color:#8ce5a7; margin-top:8px; }
+iframe {
+  display:block;
+  width:100%;
+  height:calc(100vh - 100px);
+  border:0;
+}
+</style>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+
+<body>
+<header>
+  <b>⚡ EARTHQUAKE MONITOR PUSH</b>
+  <p>スマホ・PC バックグラウンド通知</p>
+  <button id="subscribeButton">この端末で通知を有効化</button>
+  <div id="status">OneSignal初期化中...</div>
+</header>
+
+<iframe
+  src="GAS_WEB_APP_URL"
+  title="Earthquake Monitor"
+  allow="autoplay">
+</iframe>
+
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+let oneSignalReady = false;
+
+OneSignalDeferred.push(async function(OneSignal) {
+  try {
+    await OneSignal.init({
+      appId: "ONESIGNAL_APP_ID"
+    });
+
+    oneSignalReady = true;
+    document.getElementById("status").textContent =
+      "OneSignal接続済み。通知を有効化できます。";
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "初期化エラー：" + error;
+  }
+});
+
+document.getElementById("subscribeButton").addEventListener("click", async () => {
+  if (!oneSignalReady) {
+    document.getElementById("status").textContent =
+      "OneSignalの初期化を待っています";
+    return;
+  }
+
+  try {
+    await OneSignal.Notifications.requestPermission();
+
+    document.getElementById("status").textContent =
+      "通知許可の要求を実行しました。端末の通知設定を確認してください。";
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "通知登録エラー：" + error;
+  }
+});
+</script>
+</body>
+</html>
